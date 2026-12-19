@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a2f12">
+<title>Indi Mandi – Menu</title>
+<style>
+  :root{
+    --brand:#8a2f12; --brand2:#c2571a; --gold:#e9a23b; --cream:#fff8ee;
+    --card:#ffffff; --ink:#2b1a12; --muted:#7a6558; --line:#f0e1cc;
+    --green:#1f9d55; --red:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);padding-bottom:90px}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px}
+  header h1{font-size:17px;line-height:1.2;font-weight:700}
+  header small{display:block;font-size:11px;opacity:.85;margin-top:2px;font-weight:400}
+  #tableBadge{background:var(--gold);color:#3a1c00;font-weight:700;font-size:13px;padding:6px 12px;border-radius:20px;white-space:nowrap}
+  #tabs{position:sticky;top:0;z-index:20;background:var(--cream);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--line);scrollbar-width:none}
+  #tabs::-webkit-scrollbar{display:none}
+  #tabs button{flex:none;border:1px solid var(--line);background:#fff;color:var(--brand);font-size:14px;font-weight:600;padding:8px 16px;border-radius:20px;cursor:pointer}
+  #tabs button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  section{padding:6px 12px 0;scroll-margin-top:60px}
+  section h2{font-size:18px;color:var(--brand);margin:16px 4px 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(90,40,10,.06)}
+  .top{display:flex;gap:10px;align-items:flex-start}
+  .dot{flex:none;width:16px;height:16px;border:2px solid var(--green);border-radius:3px;display:grid;place-items:center;margin-top:3px}
+  .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .dot.nv{border-color:var(--red)} .dot.nv::after{background:var(--red)}
+  .info{flex:1;min-width:0}
+  .name{font-weight:700;font-size:15.5px}
+  .desc{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{position:relative;border:1px solid var(--line);background:var(--cream);color:var(--ink);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;cursor:pointer}
+  .chip.sel{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .chip i{position:absolute;top:-7px;right:-6px;background:var(--green);color:#fff;font-style:normal;font-size:10px;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:8px;padding:0 3px}
+  .price{font-weight:800;font-size:16px;margin-top:10px}
+  .row2{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .row2 .price{margin:0}
+  .add{border:1.5px solid var(--green);color:var(--green);background:#fff;font-weight:800;font-size:14px;padding:7px 22px;border-radius:8px;cursor:pointer}
+  .qty{display:flex;align-items:center;background:var(--green);border-radius:8px;overflow:hidden}
+  .qty button{border:0;background:transparent;color:#fff;font-size:18px;font-weight:800;width:34px;height:34px;cursor:pointer}
+  .qty span{color:#fff;font-weight:700;min-width:22px;text-align:center}
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s}
+  #bar.show{transform:none}
+  #bar .sum{font-size:13px;opacity:.95} #bar .sum b{display:block;font-size:17px}
+  #order{border:0;background:#fff;color:var(--green);font-weight:800;font-size:15px;padding:11px 16px;border-radius:10px;cursor:pointer}
+  footer{text-align:center;font-size:11px;color:var(--muted);padding:18px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="shopName"></h1>
+  <span id="tableBadge" hidden></span>
+</header>
+<nav id="tabs"></nav>
+<main id="menu"></main>
+<footer>Prices in ₹ • Please confirm your order with staff</footer>
+
+<div id="bar">
+  <div class="sum"><span id="count"></span><b id="total"></b></div>
+  <button id="order">Order on WhatsApp</button>
+</div>
+
+<script>
+/* =====================================================================
+   EDIT YOUR MENU HERE  (only this object needs changing)
+   - whatsapp: number with country code, digits only
+   - veg: true = green dot, false = red (non-veg) dot
+   - prices: { "label": price in ₹ } — add/remove sizes freely
+   ===================================================================== */
+const MENU = {
+  restaurant: "Indi Mandi Indo Arabian Family Restaurant",
+  whatsapp: "919666609296",
+  categories: [
+    { name: "Chicken Mandi", items: [
+      { name: "Chicken Fry Mandi",        desc: "Fragrant mandi rice with fried chicken",        veg:false, prices:{"1 PC":249,"2 PC":469,"3 PC":679,"4 PC":929} },
+      { name: "Chicken Crispy Mandi",     desc: "Golden crispy chicken on smoky mandi rice",     veg:false, prices:{"1 PC":299,"2 PC":519,"3 PC":799,"4 PC":1059} },
+      { name: "Chicken Broasted Mandi",   desc: "Pressure-fried broasted chicken with mandi rice", veg:false, prices:{"1 PC":299,"2 PC":519,"3 PC":779,"4 PC":1059} },
+      { name: "Chicken Juicy Mandi",      desc: "Tender, juicy chicken slow-cooked with rice",   veg:false, prices:{"1 PC":319,"2 PC":559,"3 PC":839,"4 PC":1089} },
+      { name: "Chicken Ghee Roast Mandi", desc: "Spicy ghee roast chicken with mandi rice",      veg:false, prices:{"1 PC":359,"2 PC":579,"3 PC":879,"4 PC":1139} },
+      { name: "Chicken Lollipop Mandi",   desc: "Chicken lollipops served over mandi rice",      veg:false, prices:{"1 PC":319,"2 PC":559,"3 PC":839,"4 PC":1089} }
+    ]},
+    { name: "Mutton Mandi", items: [
+      { name: "Mutton Fry Mandi",        desc: "Mutton fry on aromatic mandi rice",            veg:false, prices:{"1 PC":339,"2 PC":609,"3 PC":919,"4 PC":1169} },
+      { name: "Mutton Crispy Mandi",     desc: "Crispy mutton pieces with mandi rice",         veg:false, prices:{"1 PC":369,"2 PC":659,"3 PC":960,"4 PC":1329} },
+      { name: "Mutton Broasted Mandi",   desc: "Broasted mutton with smoky mandi rice",        veg:false, prices:{"1 PC":369,"2 PC":659,"3 PC":979,"4 PC":1329} },
+      { name: "Mutton Juicy Mandi",      desc: "Slow-cooked juicy mutton on mandi rice",       veg:false, prices:{"1 PC":379,"2 PC":679,"3 PC":1009,"4 PC":1379} },
+      { name: "Mutton Ghee Roast Mandi", desc: "Rich ghee roast mutton with mandi rice",       veg:false, prices:{"1 PC":399,"2 PC":719,"3 PC":1039,"4 PC":1409} }
+    ]},
+    { name: "Fish Mandi", items: [
+      { name: "Fish Fry Mandi",      desc: "Fried fish served on fragrant mandi rice",   veg:false, prices:{"1 PC":339,"2 PC":629,"3 PC":899,"4 PC":1199} },
+      { name: "Fish Crispy Mandi",   desc: "Crispy fish with spiced mandi rice",         veg:false, prices:{"1 PC":389,"2 PC":689,"3 PC":949,"4 PC":1249} },
+      { name: "Fish Broasted Mandi", desc: "Broasted fish with smoky mandi rice",        veg:false, prices:{"1 PC":389,"2 PC":689,"3 PC":949,"4 PC":1249} }
+    ]}
+  ]
+};
+/* ===================== END OF EDITABLE MENU ===================== */
+
+(function(){
+  const $ = s => document.querySelector(s);
+  const inr = n => "₹" + n.toLocaleString("en-IN");
+
+  // Header + table badge
+  $("#shopName").textContent = MENU.restaurant;
+  document.title = MENU.restaurant + " – Menu";
+  const tableNo = (new URLSearchParams(location.search).get("table") || "").trim();
+  if (tableNo) { const b = $("#tableBadge"); b.textContent = "Table " + tableNo; b.hidden = false; }
+
+  // State
+  const cart = {};      // key "itemId|size" -> qty
+  const sel = {};       // itemId -> selected size
+  const items = {};     // itemId -> item data
+  let uid = 0;
+
+  // Build menu + tabs
+  const menuEl = $("#menu"), tabsEl = $("#tabs");
+  MENU.categories.forEach((cat, ci) => {
+    const tab = document.createElement("button");
+    tab.textContent = cat.name; tab.dataset.target = "cat" + ci;
+    tabsEl.appendChild(tab);
+
+    const sec = document.createElement("section");
+    sec.id = "cat" + ci;
+    sec.innerHTML = "<h2></h2>";
+    sec.firstChild.textContent = cat.name;
+    cat.items.forEach(it => {
+      const id = "i" + (uid++);
+      items[id] = it;
+      sel[id] = Object.keys(it.prices)[0];
+      const card = document.createElement("div");
+      card.className = "card"; card.dataset.id = id;
+      sec.appendChild(card);
+      draw(card, id);
+    });
+    menuEl.appendChild(sec);
+  });
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+  function draw(card, id) {
+    const it = items[id], size = sel[id], sizes = Object.keys(it.prices);
+    const q = cart[id + "|" + size] || 0;
+    const chips = sizes.length > 1 ? `<div class="chips" style="margin-top:10px">` + sizes.map(s => {
+      const n = cart[id + "|" + s] || 0;
+      return `<button class="chip${s === size ? " sel" : ""}" data-act="size" data-size="${esc(s)}">${esc(s)}${n ? `<i>${n}</i>` : ""}</button>`;
+    }).join("") + `</div>` : "";
+    const ctl = q
+      ? `<div class="qty"><button data-act="dec" aria-label="Remove one">−</button><span>${q}</span><button data-act="inc" aria-label="Add one">+</button></div>`
+      : `<button class="add" data-act="inc">ADD</button>`;
+    card.innerHTML =
+      `<div class="top"><span class="dot${it.veg ? "" : " nv"}"></span>
+         <div class="info"><div class="name">${esc(it.name)}</div><div class="desc">${esc(it.desc || "")}</div></div></div>
+       ${chips}
+       <div class="row2"><div class="price">${inr(it.prices[size])}</div>${ctl}</div>`;
+  }
+
+  // Clicks (event delegation)
+  menuEl.addEventListener("click", e => {
+    const btn = e.target.closest("[data-act]"); if (!btn) return;
+    const card = btn.closest(".card"), id = card.dataset.id, act = btn.dataset.act;
+    if (act === "size") sel[id] = btn.dataset.size;
+    else {
+      const key = id + "|" + sel[id];
+      const q = (cart[key] || 0) + (act === "inc" ? 1 : -1);
+      if (q > 0) cart[key] = q; else delete cart[key];
+    }
+    draw(card, id); updateBar();
+  });
+
+  // Bottom bar
+  function lines() {
+    return Object.keys(cart).map(key => {
+      const [id, size] = key.split("|"), it = items[id], qty = cart[key];
+      const label = Object.keys(it.prices).length > 1 ? `${it.name} (${size})` : it.name;
+      return { qty, label, amount: qty * it.prices[size] };
+    });
+  }
+  function updateBar() {
+    const l = lines(), n = l.reduce((a, x) => a + x.qty, 0), t = l.reduce((a, x) => a + x.amount, 0);
+    $("#count").textContent = n + (n === 1 ? " item" : " items");
+    $("#total").textContent = inr(t);
+    $("#bar").classList.toggle("show", n > 0);
+  }
+
+  // WhatsApp
+  $("#order").addEventListener("click", () => {
+    const l = lines(); if (!l.length) return;
+    const total = l.reduce((a, x) => a + x.amount, 0);
+    const msg = [MENU.restaurant + " - New Order"];
+    if (tableNo) msg.push("Table: " + tableNo);
+    l.forEach(x => msg.push(`${x.qty} x ${x.label} ₹${x.amount}`));
+    msg.push("Total: ₹ " + total);
+    location.href = "https://wa.me/" + MENU.whatsapp + "?text=" + encodeURIComponent(msg.join("\n"));
+  });
+
+  // Tabs: click to scroll, highlight on scroll
+  const tabBtns = [...tabsEl.querySelectorAll("button")];
+  tabBtns.forEach(b => b.addEventListener("click", () => {
+    document.getElementById(b.dataset.target).scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  const secs = [...document.querySelectorAll("section")];
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      let cur = 0;
+      secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= 80) cur = i; });
+      tabBtns.forEach((b, i) => {
+        const on = i === cur;
+        if (on && !b.classList.contains("active")) {
+          tabsEl.scrollTo({ left: b.offsetLeft - 16, behavior: "smooth" });
+        }
+        b.classList.toggle("active", on);
+      });
+      ticking = false;
+    });
+  }, { passive: true });
+  tabBtns[0].classList.add("active");
+  updateBar();
+})();
+</script>
+</body>
+</html>
